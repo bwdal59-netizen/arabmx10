@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="متجر شراء وتسديد الفواتير الفورية" />
+  <title>متجر شراء وتسديد الفواتير الفورية</title>
+  <link id="manifest-link" rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #0284c7;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      padding-bottom: 84px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; opacity: 0.92; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, a.btn-link {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:active, a.btn-link:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-light:hover { background: rgba(255,255,255,0.26); }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-err { background: var(--err); color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    main { max-width: 1120px; margin: 18px auto; padding: 0 16px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 1.02rem; }
+    .stat-val { font-size: 1.45rem; font-weight: 800; color: var(--primary-dark); margin: 4px 0; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      direction: ltr;
+      display: inline-block;
+      background: #f1f5f9;
+      color: var(--ink);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+    header .mono {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15, 118, 110, 0.25);
+      border-color: var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .b-pending { background: var(--warn-bg); color: var(--warn); }
+    .b-review { background: #e0f2fe; color: #0369a1; }
+    .b-confirmed { background: var(--ok-bg); color: var(--ok); }
+    .b-rejected, .b-cancelled { background: var(--err-bg); color: var(--err); }
+    .b-paytype { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+    .booking-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fafbfc;
+    }
+    .booking-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .booking-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .catalog-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .price-tag { font-weight: 800; color: var(--primary-dark); font-size: 1.05rem; }
+    .sub-prices { font-size: 0.78rem; color: var(--muted); }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 14px;
+      border: 1px dashed #94a3b8;
+      border-radius: 14px;
+      background: #f8fafc;
+    }
+    .receipt-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+      white-space: pre-line;
+      font-size: 0.86rem;
+    }
+
+    .install-banner {
+      background: #ecfeff;
+      border: 1px solid #a5f3fc;
+      color: #0e7490;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    @media print {
+      header, .tabs, .install-banner, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1 id="app-title">متجر شراء وتسديد الفواتير الفورية</h1>
+        <p>
+          حساب الاستقبال: <span class="mono" id="header-account">ee3c281a2660e0f0ef4683f320fc9c15</span>
+          • هاتف التواصل: <span class="mono" id="header-phone">0996254217</span>
+        </p>
+      </div>
+      <div class="header-actions no-print">
+        <a class="btn-light btn-sm btn-link" id="btn-call-header" href="tel:0996254217" style="text-decoration:none;display:inline-flex;align-items:center;">اتصال: 0996254217</a>
+        <button class="btn-light btn-sm" id="btn-install-top">تثبيت على الجوال</button>
+        <button class="btn-light btn-sm" id="btn-lock-toggle">قفل / فتح الاعتماد</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="install-banner no-print" id="install-banner">
+      <div>
+        <strong>متجر شراء وتسديد الفواتير الفورية (PWA):</strong>
+        يمكن تثبيته على الشاشة الرئيسية في الجوال والتواصل مباشرة على رقم الإدارة <span class="mono" id="banner-phone">0996254217</span>.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary btn-sm" id="btn-install-guide">طريقة التثبيت (أندرويد / آيفون)</button>
+        <button class="btn-outline btn-sm" id="btn-dismiss-banner">إخفاء</button>
+      </div>
+    </div>
+
+    <div class="tabs no-print" role="tablist">
+      <button class="tab-btn active" data-tab="bookings">نظام الحجوزات والمطابقة</button>
+      <button class="tab-btn" data-tab="catalog">المنتجات والسيارات والعقارات</button>
+      <button class="tab-btn" data-tab="qr">بوابة QR والإيصالات</button>
+      <button class="tab-btn" data-tab="settings">الإعدادات والنسخ الاحتياطي</button>
+    </div>
+
+    <!-- تبويب 1: الحجوزات والمطابقة -->
+    <section class="panel active" id="tab-bookings">
+      <div class="grid-3">
+        <div class="card">
+          <div class="muted">إجمالي الحجوزات والفواتير</div>
+          <div class="stat-val" id="stat-total">0</div>
+          <div class="muted">عمليات مسجلة في النظام</div>
+        </div>
+        <div class="card">
+          <div class="muted">بانتظار المطابقة</div>
+          <div class="stat-val" id="stat-review" style="color:#0369a1;">0</div>
+          <div class="muted">حوالات بانتظار المراجعة والاعتماد</div>
+        </div>
+        <div class="card">
+          <div class="muted">مؤكدة وصدر لها إيصال</div>
+          <div class="stat-val" id="stat-confirmed" style="color:var(--ok);">0</div>
+          <div class="muted">عمليات مطابقة ومعتمدة</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>إنشاء طلب شراء أو تسديد فاتورة (الدفع حصراً عبر شام كاش)</h2>
+        <p class="muted">يرجى من العميل إدخال الاسم الكامل، رقم التواصل، العنوان، وتحديد نوع تسديد الفاتورة بدقة.</p>
+        <form id="booking-form" class="form-grid">
+          <div>
+            <label for="b-client">الاسم الكامل للعميل *</label>
+            <input id="b-client" type="text" required placeholder="مثال: أحمد محمود المحمد" />
+          </div>
+          <div>
+            <label for="b-phone">رقم تواصل العميل *</label>
+            <input id="b-phone" type="tel" required placeholder="مثال: 0991234567" />
+          </div>
+          <div>
+            <label for="b-address">العنوان الكامل للعميل *</label>
+            <input id="b-address" type="text" required placeholder="المدينة / الحي / الشارع / أقرب معلم" />
+          </div>
+          <div>
+            <label for="b-category">التصنيف</label>
+            <select id="b-category">
+              <option value="منتجات">منتجات</option>
+              <option value="سيارات">سيارات</option>
+              <option value="عقارات">عقارات</option>
+              <option value="فواتير وخدمات">فواتير وخدمات</option>
+            </select>
+          </div>
+          <div>
+            <label for="b-item">تفاصيل الطلب / السيارة / العقار / الفاتورة *</label>
+            <input id="b-item" type="text" required placeholder="مثال: تسديد فاتورة فورية أو شقة سكنية" />
+          </div>
+          <div>
+            <label for="b-type">نوع الحجز</label>
+            <select id="b-type">
+              <option value="حجز / عربون">حجز / عربون</option>
+              <option value="دفعة كاملة">دفعة كاملة</option>
+              <option value="قسط / دفعة مرحلية">قسط / دفعة مرحلية</option>
+            </select>
+          </div>
+          <div>
+            <label for="b-settlement">نوع تسديد الفاتورة *</label>
+            <select id="b-settlement" required>
+              <option value="تسديد فوري كامل عبر شام كاش">تسديد فوري كامل عبر شام كاش</option>
+              <option value="تسديد عربون حجز عبر شام كاش">تسديد عربون حجز عبر شام كاش</option>
+              <option value="تسديد دفعة أولى عبر شام كاش">تسديد دفعة أولى عبر شام كاش</option>
+              <option value="تسديد على دفعات / أقساط عبر شام كاش">تسديد على دفعات / أقساط عبر شام كاش</option>
+            </select>
+          </div>
+          <div>
+            <label for="b-amount">المبلغ *</label>
+            <input id="b-amount" type="number" step="0.01" min="0.01" required placeholder="150.00" />
+          </div>
+          <div>
+            <label for="b-currency">العملة</label>
+            <select id="b-currency">
+              <option value="USD">USD (دولار أمريكي)</option>
+              <option value="SAR">SAR (ريال سعودي)</option>
+              <option value="SYP">SYP (ليرة سورية)</option>
+            </select>
+          </div>
+          <div style="grid-column: 1 / -1; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="submit" class="btn-primary">تسجيل الطلب وإرسال نوع التسديد عبر شام كاش</button>
+            <span class="muted">
+              شام كاش: <span class="mono" id="form-sc-acc">ee3c281a2660e0f0ef4683f320fc9c15</span>
+              • تواصل الإدارة: <span class="mono" id="form-owner-phone">0996254217</span>
+            </span>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <h2 style="margin:0;">سجل الطلبات والفواتير ومطابقة مراجع التحويل</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="filter-status" style="width:auto;">
+              <option value="ALL">جميع الحالات</option>
+              <option value="PENDING_PAYMENT">بانتظار الدفع</option>
+              <option value="UNDER_REVIEW">بانتظار المطابقة</option>
+              <option value="CONFIRMED">مؤكد / معتمد</option>
+              <option value="REJECTED">مرفوض</option>
+              <option value="CANCELLED">ملغى</option>
+            </select>
+            <button class="btn-outline btn-sm" id="btn-sync-backend">مزامنة مع الخادم</button>
+          </div>
+        </div>
+        <div id="bookings-list"></div>
+      </div>
+    </section>
+
+    <!-- تبويب 2: المنتجات والسيارات والعقارات -->
+    <section class="panel" id="tab-catalog">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;">العناصر الجاهزة للشراء والحجز عبر شام كاش</h2>
+            <div class="muted">اختر أي منتج أو سيارة بسعرها النظامي أو عقار بسعره المحلي لإنشاء طلب فوري</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="tab-btn active cat-filter" data-cat="ALL">الكل</button>
+            <button class="tab-btn cat-filter" data-cat="منتجات">المنتجات</button>
+            <button class="tab-btn cat-filter" data-cat="سيارات">السيارات</button>
+            <button class="tab-btn cat-filter" data-cat="عقارات">العقارات</button>
+          </div>
+        </div>
+        <div class="grid-3" id="catalog-grid"></div>
+      </div>
+    </section>
+
+    <!-- تبويب 3: بوابة QR والإيصالات -->
+    <section class="panel" id="tab-qr">
+      <div class="grid-2">
+        <div class="card">
+          <h2>بوابة الدفع عبر QR — شام كاش</h2>
+          <p class="muted">
+            حساب الاستقبال: <span class="mono" id="qr-sc-acc">ee3c281a2660e0f0ef4683f320fc9c15</span><br/>
+            للاستفسار والتواصل المباشر: <span class="mono" id="qr-owner-phone">0996254217</span>
+          </p>
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div>
+              <label for="qr-booking-select">اختر طلباً أو فاتورة نشطة</label>
+              <select id="qr-booking-select"></select>
+            </div>
+            <div>
+              <label for="qr-settlement-select">نوع تسديد الفاتورة المرسل</label>
+              <select id="qr-settlement-select">
+                <option value="تسديد فوري كامل عبر شام كاش">تسديد فوري كامل عبر شام كاش</option>
+                <option value="تسديد عربون حجز عبر شام كاش">تسديد عربون حجز عبر شام كاش</option>
+                <option value="تسديد دفعة أولى عبر شام كاش">تسديد دفعة أولى عبر شام كاش</option>
+                <option value="تسديد على دفعات / أقساط عبر شام كاش">تسديد على دفعات / أقساط عبر شام كاش</option>
+              </select>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label for="qr-ref-input">رقم مرجع حوالة شام كاش</label>
+              <input id="qr-ref-input" type="text" placeholder="مثال: SC-984321" />
+            </div>
+          </div>
+          <div class="qr-box">
+            <canvas id="qr-canvas" width="190" height="190"></canvas>
+            <div id="qr-summary" class="muted">اختر طلباً لعرض تفاصيل التحويل ونوع التسديد ورمز QR</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <button class="btn-outline btn-sm" id="btn-copy-account">نسخ رقم الحساب</button>
+              <button class="btn-outline btn-sm" id="btn-copy-phone">نسخ رقم التواصل</button>
+              <button class="btn-primary btn-sm" id="btn-submit-qr-ref">إرسال نوع التسديد والمرجع للمطابقة</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <h2 style="margin:0;">إيصال الطلب والفاتورة متعدد العملات</h2>
+            <div style="display:flex;gap:6px;" class="no-print">
+              <button class="btn-outline btn-sm" id="btn-copy-receipt">نسخ الإيصال</button>
+              <button class="btn-outline btn-sm" id="btn-print-receipt">طباعة</button>
+            </div>
+          </div>
+          <div class="receipt-box" id="receipt-output">لا يوجد إيصال معروض حالياً. يتم إصدار الإيصال بعد اعتماد ومطابقة الحوالة.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- تبويب 4: الإعدادات والنسخ الاحتياطي -->
+    <section class="panel" id="tab-settings">
+      <div class="grid-2">
+        <div class="card">
+          <h2>إعدادات حساب شام كاش ورقم التواصل وحماية الاعتماد</h2>
+          <div class="form-grid">
+            <div style="grid-column: 1 / -1;">
+              <label for="set-sc-account">رقم حساب شام كاش المعتمد</label>
+              <input id="set-sc-account" type="text" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label for="set-owner-phone">رقم التواصل الخاص بك (هاتف / واتساب)</label>
+              <input id="set-owner-phone" type="tel" />
+            </div>
+            <div>
+              <label for="set-sar-rate">سعر 1 USD بالريال السعودي (SAR)</label>
+              <input id="set-sar-rate" type="number" step="0.01" min="0.01" />
+            </div>
+            <div>
+              <label for="set-syp-rate">سعر 1 USD بالليرة السورية (SYP)</label>
+              <input id="set-syp-rate" type="number" step="1" min="1" />
+            </div>
+            <div>
+              <label for="set-admin-pass">كلمة مرور الاعتماد والمطابقة</label>
+              <input id="set-admin-pass" type="password" />
+            </div>
+            <div>
+              <label for="set-api-url">رابط الخادم الخلفي (اختياري)</label>
+              <input id="set-api-url" type="text" placeholder="http://localhost:4000" />
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" id="btn-save-settings">حفظ الإعدادات</button>
+            <button class="btn-outline" id="btn-reset-demo">استعادة البيانات الافتراضية</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>تصدير واستيراد البيانات (JSON / CSV)</h2>
+          <p class="muted">احفظ نسخة احتياطية كاملة من الطلبات والفواتير وبيانات العملاء وأنواع التسديد أو استعدها في أي وقت.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <button class="btn-primary btn-sm" id="btn-export-json">تصدير JSON</button>
+            <button class="btn-outline btn-sm" id="btn-export-csv">تصدير السجل CSV</button>
+            <label class="btn-outline btn-sm" style="margin:0;cursor:pointer;">
+              استيراد JSON
+              <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+          <div class="muted">
+            <strong>ملاحظة حول التثبيت:</strong> لاستخدام ميزات التطبيق التقدمي (PWA) بشكل كامل على الجوال (مثل Service Worker والفتح كشاشة مستقلة)، يُفضّل تشغيل الملف عبر خادم محلي أو استضافة ويب (`http://` أو `https://`).
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة كلمة مرور الاعتماد -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-card">
+      <h3 id="auth-modal-title">تأكيد كلمة مرور الاعتماد</h3>
+      <p class="muted" id="auth-modal-desc">أدخل كلمة مرور المسؤول لتنفيذ هذا الإجراء.</p>
+      <div style="margin:12px 0;">
+        <label for="auth-pass-input">كلمة المرور</label>
+        <input type="password" id="auth-pass-input" placeholder="أدخل كلمة المرور..." />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn-outline btn-sm" id="auth-cancel">إلغاء</button>
+        <button class="btn-primary btn-sm" id="auth-confirm">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إرشادات التثبيت على الجوال -->
+  <div class="modal-backdrop" id="install-modal">
+    <div class="modal-card">
+      <h3>تثبيت متجر شراء وتسديد الفواتير الفورية على الجوال</h3>
+      <p class="muted"><strong>أندرويد (Chrome):</strong> افتح قائمة المتصفح (⋮) واختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</p>
+      <p class="muted"><strong>آيفون (Safari):</strong> اضغط زر المشاركة (مربع وبداخله سهم للأعلى) ثم اختر «إضافة إلى الشاشة الرئيسية».</p>
+      <div style="text-align:left;margin-top:12px;">
+        <button class="btn-primary btn-sm" id="install-close">حسناً</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'shamcash_pwa_state_v4';
+    const DEFAULT_ACCOUNT = 'ee3c281a2660e0f0ef4683f320fc9c15';
+    const DEFAULT_PHONE = '0996254217';
+    const DEFAULT_SETTLEMENT = 'تسديد عربون حجز عبر شام كاش';
+
+    const DEFAULT_CATALOG = [
+      {
+        id: 'PRD-101',
+        category: 'منتجات',
+        title: 'حقيبة شحن متنقلة احترافية 20000mAh',
+        subtitle: 'شحن سريع PD + منفذ USB-C مزدوج',
+        price: 45,
+        currency: 'USD',
+        bookingType: 'دفعة كاملة',
+        settlementType: 'تسديد فوري كامل عبر شام كاش'
+      },
+      {
+        id: 'CAR-201',
+        category: 'سيارات',
+        title: 'تويوتا كورولا 2023 — فئة نظامية',
+        subtitle: 'محرك 1.8L • ناقل أوتوماتيك • عداد 24,000 كم • حالة ممتازة',
+        price: 18500,
+        currency: 'USD',
+        bookingType: 'حجز / عربون',
+        settlementType: 'تسديد عربون حجز عبر شام كاش'
+      },
+      {
+        id: 'CAR-202',
+        category: 'سيارات',
+        title: 'هيونداي توسان 2024 — SUV نظامي',
+        subtitle: 'دفع أمامي • كاميرا 360° • حساسات أمامية وخلفية • فحص كامل',
+        price: 24800,
+        currency: 'USD',
+        bookingType: 'حجز / عربون',
+        settlementType: 'تسديد عربون حجز عبر شام كاش'
+      },
+      {
+        id: 'EST-301',
+        category: 'عقارات',
+        title: 'شقة سكنية 145 م² — طابق ثالث',
+        subtitle: '3 غرف نوم + صالون + مطبخ راكب + إطلالة مفتوحة • سند ملكية نظامي',
+        price: 54000,
+        currency: 'USD',
+        bookingType: 'حجز / عربون',
+        settlementType: 'تسديد دفعة أولى عبر شام كاش'
+      },
+      {
+        id: 'EST-302',
+        category: 'عقارات',
+        title: 'محل تجاري 65 م² على شارع رئيسي',
+        subtitle: 'واجهة زجاجية + سدة + عداد كهرباء مستقل • مناسب لمركز أو معرض',
+        price: 39000,
+        currency: 'USD',
+        bookingType: 'حجز / عربون',
+        settlementType: 'تسديد دفعة أولى عبر شام كاش'
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      shamcashAccount: DEFAULT_ACCOUNT,
+      ownerPhone: DEFAULT_PHONE,
+      rates: { USD: 1, SAR: 3.75, SYP: 13500 },
+      adminPass: 'Admin@2026',
+      apiUrl: '',
+      bookings: [
+        {
+          id: 'BK-A101',
+          client_name: 'سامر العلي',
+          client_phone: '0991122334',
+          client_address: 'الرقة — حي الثكنة — قرب دوار حزيمة',
+          item_title: 'تويوتا كورولا 2023 — عربون حجز سيارة',
+          category: 'سيارات',
+          booking_type: 'حجز / عربون',
+          settlement_type: DEFAULT_SETTLEMENT,
+          amount: 1500,
+          currency: 'USD',
+          shamcash_account: DEFAULT_ACCOUNT,
+          owner_phone: DEFAULT_PHONE,
+          transfer_ref: 'SC-774820',
+          transfer_time: new Date().toISOString(),
+          review_note: 'تم إرسال نوع التسديد ورقم المرجع وبانتظار المطابقة مع كشف شام كاش',
+          status: 'UNDER_REVIEW',
+          receipt_code: null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        }
+      ]
+    };
+
+    let state = loadState();
+    let activeCategory = 'ALL';
+    let sessionUnlocked = false;
+    let pendingAuthAction = null;
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          ownerPhone: parsed.ownerPhone || DEFAULT_PHONE,
+          rates: { ...DEFAULT_STATE.rates, ...(parsed.rates || {}) },
+          bookings: Array.isArray(parsed.bookings) ? parsed.bookings : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function convertAmount(amount, fromCurrency) {
+      const num = Number(amount) || 0;
+      const usdVal = fromCurrency === 'USD' ? num : num / (state.rates[fromCurrency] || 1);
+      return {
+        USD: (usdVal * state.rates.USD).toFixed(2),
+        SAR: (usdVal * state.rates.SAR).toFixed(2),
+        SYP: Math.round(usdVal * state.rates.SYP).toLocaleString('en-US')
+      };
+    }
+
+    function statusMeta(status) {
+      const map = {
+        PENDING_PAYMENT: { label: 'بانتظار الدفع', cls: 'b-pending' },
+        UNDER_REVIEW: { label: 'بانتظار المطابقة', cls: 'b-review' },
+        CONFIRMED: { label: 'مؤكد / معتمد', cls: 'b-confirmed' },
+        REJECTED: { label: 'مرفوض', cls: 'b-rejected' },
+        CANCELLED: { label: 'ملغى', cls: 'b-cancelled' }
+      };
+      return map[status] || { label: status, cls: 'b-pending' };
+    }
+
+    function syncAccountLabels() {
+      const acc = state.shamcashAccount || DEFAULT_ACCOUNT;
+      const phone = state.ownerPhone || DEFAULT_PHONE;
+      document.getElementById('header-account').textContent = acc;
+      document.getElementById('header-phone').textContent = phone;
+      document.getElementById('banner-phone').textContent = phone;
+      document.getElementById('form-sc-acc').textContent = acc;
+      document.getElementById('form-owner-phone').textContent = phone;
+      document.getElementById('qr-sc-acc').textContent = acc;
+      document.getElementById('qr-owner-phone').textContent = phone;
+      const callBtn = document.getElementById('btn-call-header');
+      callBtn.href = 'tel:' + phone.replace(/\s+/g, '');
+      callBtn.textContent = 'اتصال: ' + phone;
+
+      document.getElementById('set-sc-account').value = acc;
+      document.getElementById('set-owner-phone').value = phone;
+      document.getElementById('set-sar-rate').value = state.rates.SAR;
+      document.getElementById('set-syp-rate').value = state.rates.SYP;
+      document.getElementById('set-admin-pass').value = state.adminPass;
+      document.getElementById('set-api-url').value = state.apiUrl || '';
+      document.getElementById('btn-lock-toggle').textContent = sessionUnlocked ? 'قفل جلسة الاعتماد' : 'فتح جلسة الاعتماد';
+    }
+
+    function requestAdminAuth(title, desc, callback) {
+      if (sessionUnlocked) {
+        callback(state.adminPass);
+        return;
+      }
+      pendingAuthAction = callback;
+      document.getElementById('auth-modal-title').textContent = title;
+      document.getElementById('auth-modal-desc').textContent = desc;
+      document.getElementById('auth-pass-input').value = '';
+      document.getElementById('auth-modal').classList.add('open');
+      setTimeout(() => document.getElementById('auth-pass-input').focus(), 50);
+    }
+
+    function renderStats() {
+      const total = state.bookings.length;
+      const review = state.bookings.filter(b => b.status === 'UNDER_REVIEW').length;
+      const confirmed = state.bookings.filter(b => b.status === 'CONFIRMED').length;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-review').textContent = review;
+      document.getElementById('stat-confirmed').textContent = confirmed;
+    }
+
+    function renderBookings() {
+      renderStats();
+      const filter = document.getElementById('filter-status').value;
+      const container = document.getElementById('bookings-list');
+      const list = state.bookings.filter(b => filter === 'ALL' || b.status === filter);
+
+      if (!list.length) {
+        container.innerHTML = '<p class="muted">لا توجد طلبات أو فواتير مطابقة للفلتر المحدد.</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(b => {
+        const sm = statusMeta(b.status);
+        const conv = convertAmount(b.amount, b.currency);
+        const settlement = b.settlement_type || DEFAULT_SETTLEMENT;
+        return `
+          <div class="booking-item" data-id="${b.id}">
+            <div class="booking-top">
+              <div>
+                <strong>${b.item_title}</strong>
+                <div class="muted">رقم العملية: <span class="mono">${b.id}</span> • الاسم الكامل: <strong>${b.client_name}</strong> • ${b.category} (${b.booking_type})</div>
+                <div class="muted" style="margin-top:2px;">
+                  تواصل العميل: <span class="mono">${b.client_phone || 'غير مدخل'}</span>
+                  • العنوان: <strong>${b.client_address || 'غير مدخل'}</strong>
+                </div>
+                <div style="margin-top:4px;">
+                  <span class="badge b-paytype">نوع تسديد الفاتورة: ${settlement}</span>
+                </div>
+              </div>
+              <span class="badge ${sm.cls}">${sm.label}</span>
+            </div>
+            <div style="font-size:0.92rem;">
+              المبلغ: <strong>${Number(b.amount).toLocaleString('en-US')} ${b.currency}</strong>
+              <span class="muted">(${conv.USD} USD | ${conv.SAR} SAR | ${conv.SYP} SYP)</span>
+            </div>
+            <div class="muted" style="margin-top:4px;">
+              حساب شام كاش: <span class="mono">${b.shamcash_account || state.shamcashAccount}</span>
+              • رقم الإدارة: <span class="mono">${b.owner_phone || state.ownerPhone}</span>
+              ${b.transfer_ref ? ` • مرجع التحويل: <span class="mono">${b.transfer_ref}</span>` : ''}
+              ${b.receipt_code ? ` • رقم الإيصال: <span class="mono">${b.receipt_code}</span>` : ''}
+            </div>
+            ${b.review_note ? `<div class="muted" style="margin-top:4px;">ملاحظة: ${b.review_note}</div>` : ''}
+            <div class="booking-actions no-print">
+              <button class="btn-outline btn-sm" onclick="openInQr('${b.id}')">فتح في بوابة QR</button>
+              ${b.status !== 'CONFIRMED' && b.status !== 'CANCELLED' ? `
+                <button class="btn-primary btn-sm" onclick="quickSubmitRef('${b.id}')">إدخال/تحديث نوع التسديد والمرجع</button>
+              ` : ''}
+              ${b.status === 'UNDER_REVIEW' ? `
+                <button class="btn-ok btn-sm" onclick="approveBooking('${b.id}')">اعتماد ومطابقة</button>
+                <button class="btn-err btn-sm" onclick="rejectBooking('${b.id}')">رفض المرجع</button>
+              ` : ''}
+              ${b.status === 'CONFIRMED' ? `
+                <button class="btn-outline btn-sm" onclick="showReceiptForBooking('${b.id}')">عرض الإيصال</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      const items = DEFAULT_CATALOG.filter(item => activeCategory === 'ALL' || item.category === activeCategory);
+      grid.innerHTML = items.map(item => {
+        const conv = convertAmount(item.price, item.currency);
+        return `
+          <div class="catalog-card">
+            <div>
+              <span class="badge b-review">${item.category}</span>
+              <h3 style="margin-top:8px;">${item.title}</h3>
+              <div class="muted">${item.subtitle}</div>
+              <div class="muted" style="margin-top:4px;">التسديد المقترح: <strong>${item.settlementType}</strong></div>
+            </div>
+            <div>
+              <div class="price-tag">${Number(item.price).toLocaleString('en-US')} ${item.currency}</div>
+              <div class="sub-prices">معادل: ${conv.USD} USD • ${conv.SAR} SAR • ${conv.SYP} SYP</div>
+              <button class="btn-primary btn-sm" style="margin-top:8px;width:100%;" onclick="bookCatalogItem('${item.id}')">
+                شراء / حجز عبر شام كاش (${item.bookingType})
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function bookCatalogItem(itemId) {
+      const item = DEFAULT_CATALOG.find(x => x.id === itemId);
+      if (!item) return;
+      document.getElementById('b-category').value = item.category;
+      document.getElementById('b-item').value = item.title;
+      document.getElementById('b-type').value = item.bookingType;
+      document.getElementById('b-settlement').value = item.settlementType || DEFAULT_SETTLEMENT;
+      document.getElementById('b-amount').value = item.price;
+      document.getElementById('b-currency').value = item.currency;
+      switchTab('bookings');
+      document.getElementById('b-client').focus();
+      showToast('تم تعبئة بيانات الطلب — أدخل الاسم الكامل ورقم التواصل والعنوان');
+    }
+
+    function isDuplicateRef(ref, excludeId = null) {
+      const clean = String(ref || '').trim().toLowerCase();
+      if (!clean) return false;
+      return state.bookings.some(b =>
+        b.id !== excludeId &&
+        String(b.transfer_ref || '').trim().toLowerCase() === clean &&
+        b.status !== 'REJECTED' &&
+        b.status !== 'CANCELLED'
+      );
+    }
+
+    async function submitTransferRef(bookingId, refValue, settlementValue = null) {
+      const cleanRef = String(refValue || '').trim();
+      if (cleanRef.length < 4) {
+        showToast('يرجى إدخال رقم مرجع حوالة صحيح (4 أحرف/أرقام على الأقل)');
+        return false;
+      }
+      if (isDuplicateRef(cleanRef, bookingId)) {
+        showToast('رقم مرجع الحوالة مستخدم مسبقاً على عملية أخرى');
+        return false;
+      }
+      const idx = state.bookings.findIndex(b => b.id === bookingId);
+      if (idx === -1) return false;
+
+      const chosenSettlement = settlementValue || state.bookings[idx].settlement_type || DEFAULT_SETTLEMENT;
+
+      state.bookings[idx] = {
+        ...state.bookings[idx],
+        settlement_type: chosenSettlement,
+        transfer_ref: cleanRef,
+        transfer_time: new Date().toISOString(),
+        status: 'UNDER_REVIEW',
+        review_note: `تم إرسال نوع التسديد (${chosenSettlement}) ورقم المرجع وبانتظار المطابقة`,
+        updated_at: new Date().toISOString()
+      };
+      saveState();
+      renderBookings();
+      populateQrSelect();
+      showToast('تم إرسال نوع التسديد ورقم المرجع وحالة الطلب الآن: بانتظار المطابقة');
+
+      if (state.apiUrl) {
+        try {
+          await fetch(`${state.apiUrl.replace(/\/$/, '')}/api/bookings/${bookingId}/submit-ref`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ transfer_ref: cleanRef, settlement_type: chosenSettlement })
+          });
+        } catch {}
+      }
+      return true;
+    }
+
+    function quickSubmitRef(bookingId) {
+      const booking = state.bookings.find(b => b.id === bookingId);
+      if (!booking) return;
+      const settlement = prompt(
+        'حدد نوع تسديد الفاتورة للعملية ' + bookingId + ':',
+        booking.settlement_type || DEFAULT_SETTLEMENT
+      );
+      if (settlement === null) return;
+      const ref = prompt('أدخل رقم مرجع حوالة شام كاش للعملية ' + bookingId + ':', booking.transfer_ref || '');
+      if (ref !== null) {
+        submitTransferRef(bookingId, ref, settlement.trim() || DEFAULT_SETTLEMENT);
+      }
+    }
+
+    function approveBooking(bookingId) {
+      const booking = state.bookings.find(b => b.id === bookingId);
+      if (!booking || !booking.transfer_ref) {
+        showToast('يجب إدخال رقم مرجع الحوالة أولاً قبل الاعتماد');
+        return;
+      }
+      requestAdminAuth(
+        'اعتماد ومطابقة الحوالة',
+        `أدخل كلمة مرور المسؤول لاعتماد العملية ${bookingId} وإصدار الإيصال.`,
+        async (pass) => {
+          if (pass !== state.adminPass) {
+            showToast('كلمة المرور غير صحيحة');
+            return;
+          }
+          const idx = state.bookings.findIndex(b => b.id === bookingId);
+          const receiptCode = state.bookings[idx].receipt_code || ('RCP-' + Math.random().toString(36).substring(2, 8).toUpperCase());
+          state.bookings[idx] = {
+            ...state.bookings[idx],
+            status: 'CONFIRMED',
+            receipt_code: receiptCode,
+            review_note: 'تمت مطابقة الحوالة مع حساب شام كاش واعتمادها',
+            updated_at: new Date().toISOString()
+          };
+          saveState();
+          renderBookings();
+          populateQrSelect();
+          showReceiptForBooking(bookingId);
+          showToast('تم اعتماد العملية وإصدار الإيصال بنجاح');
+
+          if (state.apiUrl) {
+            try {
+              await fetch(`${state.apiUrl.replace(/\/$/, '')}/api/bookings/${bookingId}/approve`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-admin-pass': pass },
+                body: JSON.stringify({ review_note: state.bookings[idx].review_note })
+              });
+            } catch {}
+          }
+        }
+      );
+    }
+
+    function rejectBooking(bookingId) {
+      requestAdminAuth(
+        'رفض مرجع الحوالة',
+        `أدخل كلمة مرور المسؤول لرفض مرجع التحويل للعملية ${bookingId}.`,
+        async (pass) => {
+          if (pass !== state.adminPass) {
+            showToast('كلمة المرور غير صحيحة');
+            return;
+          }
+          const idx = state.bookings.findIndex(b => b.id === bookingId);
+          if (idx === -1) return;
+          state.bookings[idx] = {
+            ...state.bookings[idx],
+            status: 'REJECTED',
+            review_note: 'تم رفض المرجع لعدم تطابقه أو عدم اكتمال التحويل',
+            updated_at: new Date().toISOString()
+          };
+          saveState();
+          renderBookings();
+          populateQrSelect();
+          showToast('تم رفض مرجع الحوالة');
+
+          if (state.apiUrl) {
+            try {
+              await fetch(`${state.apiUrl.replace(/\/$/, '')}/api/bookings/${bookingId}/status`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-admin-pass': pass },
+                body: JSON.stringify({ status: 'REJECTED' })
+              });
+            } catch {}
+          }
+        }
+      );
+    }
+
+    function showReceiptForBooking(bookingId) {
+      const b = state.bookings.find(x => x.id === bookingId);
+      if (!b) return;
+      const conv = convertAmount(b.amount, b.currency);
+      const text = [
+        '========================================',
+        'متجر شراء وتسديد الفواتير الفورية',
+        'إيصال تأكيد عملية — شام كاش',
+        '========================================',
+        `رقم الإيصال: ${b.receipt_code || 'قيد الإصدار'}`,
+        `رقم العملية: ${b.id}`,
+        `الحالة: ${statusMeta(b.status).label}`,
+        `الاسم الكامل للعميل: ${b.client_name}`,
+        `رقم تواصل العميل: ${b.client_phone || 'غير مدخل'}`,
+        `عنوان العميل: ${b.client_address || 'غير مدخل'}`,
+        `البند / الفاتورة: ${b.item_title} (${b.category} - ${b.booking_type})`,
+        `نوع تسديد الفاتورة: ${b.settlement_type || DEFAULT_SETTLEMENT}`,
+        `حساب شام كاش: ${b.shamcash_account || state.shamcashAccount}`,
+        `رقم تواصل الإدارة: ${b.owner_phone || state.ownerPhone}`,
+        `رقم مرجع الحوالة: ${b.transfer_ref || 'غير مسجل'}`,
+        `المبلغ الأساسي: ${Number(b.amount).toLocaleString('en-US')} ${b.currency}`,
+        `المعادل بالعملات: ${conv.USD} USD | ${conv.SAR} SAR | ${conv.SYP} SYP`,
+        `التاريخ: ${new Date(b.updated_at || b.created_at).toLocaleString('ar')}`,
+        '========================================'
+      ].join('
+');
+      document.getElementById('receipt-output').textContent = text;
+      switchTab('qr');
+    }
+
+    function populateQrSelect(selectedId = null) {
+      const sel = document.getElementById('qr-booking-select');
+      if (!state.bookings.length) {
+        sel.innerHTML = '<option value="">لا توجد عمليات</option>';
+        drawQr('SHAMCASH|' + state.shamcashAccount + '|TEL:' + state.ownerPhone);
+        document.getElementById('qr-summary').textContent = 'لا توجد عمليات لعرضها';
+        return;
+      }
+      sel.innerHTML = state.bookings.map(b =>
+        `<option value="${b.id}">${b.id} — ${b.client_name} (${b.amount} ${b.currency})</option>`
+      ).join('');
+      if (selectedId && state.bookings.some(b => b.id === selectedId)) {
+        sel.value = selectedId;
+      }
+      updateQrView();
+    }
+
+    function updateQrView() {
+      const id = document.getElementById('qr-booking-select').value;
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      const settlementSel = document.getElementById('qr-settlement-select');
+      const currentSettlement = b.settlement_type || DEFAULT_SETTLEMENT;
+      if (![...settlementSel.options].some(o => o.value === currentSettlement)) {
+        const opt = document.createElement('option');
+        opt.value = currentSettlement;
+        opt.textContent = currentSettlement;
+        settlementSel.appendChild(opt);
+      }
+      settlementSel.value = currentSettlement;
+
+      document.getElementById('qr-ref-input').value = b.transfer_ref || '';
+      const payload = `SHAMCASH|ACC:${b.shamcash_account || state.shamcashAccount}|TEL:${state.ownerPhone}|BOOKING:${b.id}|SET:${currentSettlement}|AMT:${b.amount}|CUR:${b.currency}`;
+      drawQr(payload);
+      document.getElementById('qr-summary').innerHTML =
+        `العملية <strong>${b.id}</strong> (${b.client_name}) • المطلوب: <strong>${b.amount} ${b.currency}</strong><br/>نوع التسديد: <strong>${currentSettlement}</strong><br/>الحالة الحالية: <span class="badge ${statusMeta(b.status).cls}">${statusMeta(b.status).label}</span>`;
+    }
+
+    function openInQr(bookingId) {
+      populateQrSelect(bookingId);
+      switchTab('qr');
+    }
+
+    function drawQr(text) {
+      const canvas = document.getElementById('qr-canvas');
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      const cells = 21;
+      const pad = 14;
+      const cellSize = Math.floor((size - pad * 2) / cells);
+
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
+
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          if (isFinder(r, c)) {
+            const onBorder = r === 0 || r === 6 || c === 0 || c === 6 ||
+              (r >= cells - 7 && (r === cells - 7 || r === cells - 1)) ||
+              (c >= cells - 7 && (c === cells - 7 || c === cells - 1));
+            const inCenter = (r >= 2 && r <= 4 && c >= 2 && c <= 4) ||
+              (r >= 2 && r <= 4 && c >= cells - 5 && c <= cells - 3) ||
+              (r >= cells - 5 && r <= cells - 3 && c >= 2 && c <= 4);
+            if (onBorder || inCenter) {
+              ctx.fillRect(pad + c * cellSize, pad + r * cellSize, cellSize, cellSize);
+            }
+          } else {
+            hash ^= (r * 31 + c * 17 + text.length);
+            hash = Math.imul(hash, 1664525) + 1013904223;
+            if ((hash >>> 0) % 2 === 0) {
+              ctx.fillRect(pad + c * cellSize, pad + r * cellSize, cellSize, cellSize);
+            }
+          }
+        }
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'tab-' + tabName);
+      });
+      if (tabName === 'qr') populateQrSelect();
+    }
+
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.cat-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-filter').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.cat;
+        renderCatalog();
+      });
+    });
+
+    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const client_name = document.getElementById('b-client').value.trim();
+      const client_phone = document.getElementById('b-phone').value.trim();
+      const client_address = document.getElementById('b-address').value.trim();
+      const category = document.getElementById('b-category').value;
+      const item_title = document.getElementById('b-item').value.trim();
+      const booking_type = document.getElementById('b-type').value;
+      const settlement_type = document.getElementById('b-settlement').value;
+      const amount = Number(document.getElementById('b-amount').value);
+      const currency = document.getElementById('b-currency').value;
+
+      if (!client_name || !client_phone || !client_address || !item_title || !settlement_type || !(amount > 0)) {
+        showToast('يرجى إدخال الاسم الكامل ورقم التواصل والعنوان ونوع التسديد وبيانات الطلب كاملة');
+        return;
+      }
+
+      const now = new Date().toISOString();
+      const booking = {
+        id: 'BK-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+        client_name,
+        client_phone,
+        client_address,
+        item_title,
+        category,
+        booking_type,
+        settlement_type,
+        amount,
+        currency,
+        shamcash_account: state.shamcashAccount,
+        owner_phone: state.ownerPhone,
+        transfer_ref: null,
+        transfer_time: null,
+        review_note: `بانتظار الدفع (${settlement_type}) عبر شام كاش وإدخال رقم المرجع`,
+        status: 'PENDING_PAYMENT',
+        receipt_code: null,
+        created_at: now,
+        updated_at: now
+      };
+
+      state.bookings.unshift(booking);
+      saveState();
+      renderBookings();
+      populateQrSelect(booking.id);
+      e.target.reset();
+      document.getElementById('b-settlement').value = DEFAULT_SETTLEMENT;
+      showToast('تم تسجيل الطلب مع بيانات العميل ونوع التسديد بنجاح');
+
+      if (state.apiUrl) {
+        try {
+          await fetch(`${state.apiUrl.replace(/\/$/, '')}/api/bookings`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ client_name, client_phone, client_address, item_title, category, booking_type, settlement_type, amount, currency })
+          });
+        } catch {}
+      }
+    });
+
+    document.getElementById('filter-status').addEventListener('change', renderBookings);
+    document.getElementById('qr-booking-select').addEventListener('change', updateQrView);
+    document.getElementById('qr-settlement-select').addEventListener('change', () => {
+      const id = document.getElementById('qr-booking-select').value;
+      const idx = state.bookings.findIndex(b => b.id === id);
+      if (idx !== -1) {
+        state.bookings[idx].settlement_type = document.getElementById('qr-settlement-select').value;
+        state.bookings[idx].updated_at = new Date().toISOString();
+        saveState();
+        renderBookings();
+        updateQrView();
+      }
+    });
+
+    document.getElementById('btn-copy-account').addEventListener('click', () => {
+      navigator.clipboard?.writeText(state.shamcashAccount);
+      showToast('تم نسخ رقم حساب شام كاش');
+    });
+
+    document.getElementById('btn-copy-phone').addEventListener('click', () => {
+      navigator.clipboard?.writeText(state.ownerPhone);
+      showToast('تم نسخ رقم التواصل');
+    });
+
+    document.getElementById('btn-submit-qr-ref').addEventListener('click', () => {
+      const id = document.getElementById('qr-booking-select').value;
+      const ref = document.getElementById('qr-ref-input').value;
+      const settlement = document.getElementById('qr-settlement-select').value;
+      if (!id) return showToast('اختر طلباً أو فاتورة أولاً');
+      submitTransferRef(id, ref, settlement);
+    });
+
+    document.getElementById('btn-copy-receipt').addEventListener('click', () => {
+      const txt = document.getElementById('receipt-output').textContent;
+      navigator.clipboard?.writeText(txt);
+      showToast('تم نسخ نص الإيصال');
+    });
+
+    document.getElementById('btn-print-receipt').addEventListener('click', () => window.print());
+
+    document.getElementById('btn-lock-toggle').addEventListener('click', () => {
+      if (sessionUnlocked) {
+        sessionUnlocked = false;
+        syncAccountLabels();
+        showToast('تم قفل جلسة الاعتماد');
+      } else {
+        requestAdminAuth('فتح جلسة الاعتماد', 'أدخل كلمة مرور المسؤول لفتح جلسة الاعتماد مؤقتاً.', (pass) => {
+          if (pass === state.adminPass) {
+            sessionUnlocked = true;
+            syncAccountLabels();
+            showToast('تم فتح جلسة الاعتماد');
+          } else {
+            showToast('كلمة المرور غير صحيحة');
+          }
+        });
+      }
+    });
+
+    document.getElementById('btn-save-settings').addEventListener('click', () => {
+      const acc = document.getElementById('set-sc-account').value.trim();
+      const phone = document.getElementById('set-owner-phone').value.trim();
+      const sar = Number(document.getElementById('set-sar-rate').value);
+      const syp = Number(document.getElementById('set-syp-rate').value);
+      const pass = document.getElementById('set-admin-pass').value.trim();
+      const apiUrl = document.getElementById('set-api-url').value.trim();
+
+      if (!acc || !phone || !(sar > 0) || !(syp > 0) || pass.length < 4) {
+        showToast('تحقق من صحة رقم الحساب ورقم التواصل وأسعار الصرف وكلمة المرور');
+        return;
+      }
+
+      state.shamcashAccount = acc;
+      state.ownerPhone = phone;
+      state.rates = { USD: 1, SAR: sar, SYP: syp };
+      state.adminPass = pass;
+      state.apiUrl = apiUrl;
+      saveState();
+      syncAccountLabels();
+      renderBookings();
+      renderCatalog();
+      populateQrSelect();
+      showToast('تم حفظ الإعدادات ورقم التواصل بنجاح');
+    });
+
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      if (!confirm('هل تريد استعادة البيانات الافتراضية؟')) return;
+      state = structuredClone(DEFAULT_STATE);
+      sessionUnlocked = false;
+      saveState();
+      syncAccountLabels();
+      renderBookings();
+      renderCatalog();
+      populateQrSelect();
+      showToast('تمت استعادة البيانات الافتراضية');
+    });
+
+    document.getElementById('btn-sync-backend').addEventListener('click', async () => {
+      if (!state.apiUrl) {
+        showToast('لم يتم تحديد رابط خادم خلفي في الإعدادات — يتم العمل بالبيانات المحلية');
+        return;
+      }
+      try {
+        const res = await fetch(`${state.apiUrl.replace(/\/$/, '')}/api/bookings`);
+        const data = await res.json();
+        if (Array.isArray(data.bookings)) {
+          state.bookings = data.bookings;
+          saveState();
+          renderBookings();
+          populateQrSelect();
+          showToast('تمت المزامنة مع الخادم بنجاح');
+        }
+      } catch {
+        showToast('تعذر الاتصال بالخادم الخلفي');
+      }
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'instant-store-bills-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const headers = ['id', 'client_name', 'client_phone', 'client_address', 'category', 'item_title', 'booking_type', 'settlement_type', 'amount', 'currency', 'shamcash_account', 'transfer_ref', 'status', 'receipt_code'];
+      const rows = state.bookings.map(b =>
+        headers.map(h => `"${String(b[h] ?? '').replace(/"/g, '""')}"`).join(',')
+      );
+      const csv = '﻿' + [headers.join(','), ...rows].join('
+');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'instant-store-bills.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('import-json-file').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(String(reader.result));
+          if (!Array.isArray(imported.bookings)) throw new Error('تنسيق غير صالح');
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...imported,
+            ownerPhone: imported.ownerPhone || DEFAULT_PHONE,
+            rates: { ...DEFAULT_STATE.rates, ...(imported.rates || {}) }
+          };
+          saveState();
+          syncAccountLabels();
+          renderBookings();
+          renderCatalog();
+          populateQrSelect();
+          showToast('تم استيراد النسخة الاحتياطية بنجاح');
+        } catch {
+          showToast('ملف JSON غير صالح');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('auth-cancel').addEventListener('click', () => {
+      pendingAuthAction = null;
+      document.getElementById('auth-modal').classList.remove('open');
+    });
+    document.getElementById('auth-confirm').addEventListener('click', () => {
+      const pass = document.getElementById('auth-pass-input').value;
+      const act = pendingAuthAction;
+      pendingAuthAction = null;
+      document.getElementById('auth-modal').classList.remove('open');
+      if (act) act(pass);
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function triggerInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        document.getElementById('install-modal').classList.add('open');
+      }
+    }
+
+    document.getElementById('btn-install-top').addEventListener('click', triggerInstall);
+    document.getElementById('btn-install-guide').addEventListener('click', () => document.getElementById('install-modal').classList.add('open'));
+    document.getElementById('install-close').addEventListener('click', () => document.getElementById('install-modal').classList.remove('open'));
+    document.getElementById('btn-dismiss-banner').addEventListener('click', () => {
+      document.getElementById('install-banner').style.display = 'none';
+    });
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    syncAccountLabels();
+    renderBookings();
+    renderCatalog();
+    populateQrSelect();
+  </script>
+</body>
+</html>
